@@ -1,0 +1,218 @@
+/**
+ * @file app.css
+ * @version 1.0.0
+ * @author wuwg <wuwg@thunisoft.com>
+ * @createTime 2026-12-28
+ * @copyright thunisoft fd
+ * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
+ * @description 一年级识字页面样式
+ * @updateTime 2026-12-28
+ */
+
+:root {
+  --fd-paper: #f3ead7;
+  --fd-ink: #2b2416;
+  --fd-muted: #5c513c;
+  --fd-line: #c45c26;
+  --fd-card: #fffaf0;
+  --fd-btn: #efe2c4;
+  --fd-primary: #9c3b1e;
+  --fd-ok: #2f6b3a;
+  --fd-bad: #9c2b2b;
+  --fd-shadow: 0 10px 24px rgba(70, 48, 16, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--fd-paper);
+  color: var(--fd-ink);
+  font-family: 'KaiTi', 'STKaiti', 'Songti SC', serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.fd-app {
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.fd-app__header {
+  margin-bottom: 16px;
+}
+
+.fd-app__title {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: 0.08em;
+}
+
+.fd-app__subtitle,
+.fd-app__student,
+.fd-panel__hint {
+  margin: 6px 0 0;
+  color: var(--fd-muted);
+}
+
+.fd-app__notice {
+  padding: 10px 12px;
+  background: #f7d9c4;
+  color: var(--fd-ink);
+}
+
+.fd-panel {
+  background: var(--fd-card);
+  box-shadow: var(--fd-shadow);
+  padding: 20px 16px 24px;
+}
+
+.fd-panel__title {
+  margin: 0 0 12px;
+  font-size: 26px;
+}
+
+.fd-field {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+  padding: 12px;
+  border: 2px solid #d8c49a;
+  background: #fff;
+  color: var(--fd-ink);
+}
+
+.fd-btn,
+.fd-home__item,
+.fd-option {
+  border: 0;
+  background: var(--fd-btn);
+  color: var(--fd-ink);
+  padding: 12px 16px;
+  min-height: 48px;
+}
+
+.fd-btn--primary,
+.fd-home__item {
+  background: var(--fd-primary);
+  color: #fffaf0;
+}
+
+.fd-home {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.fd-home__item {
+  min-height: 72px;
+  font-size: 24px;
+}
+
+.fd-toolbar,
+.fd-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+
+.fd-pinyin {
+  text-align: center;
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.fd-tian {
+  width: 280px;
+  height: 280px;
+  margin: 12px auto;
+  position: relative;
+  background:
+    linear-gradient(var(--fd-line), var(--fd-line)) center/100% 2px no-repeat,
+    linear-gradient(var(--fd-line), var(--fd-line)) center/2px 100% no-repeat,
+    #fffdf8;
+  border: 3px solid var(--fd-line);
+}
+
+.fd-tian--write {
+  touch-action: none;
+}
+
+.fd-tian__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fd-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.fd-option--active {
+  outline: 3px solid var(--fd-primary);
+}
+
+.fd-result {
+  min-height: 28px;
+  text-align: center;
+  font-size: 20px;
+}
+
+.fd-result--ok {
+  color: var(--fd-ok);
+}
+
+.fd-result--bad {
+  color: var(--fd-bad);
+}
+
+.fd-wrong {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.fd-wrong__item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #e4d3ae;
+  font-size: 22px;
+}
+
+.fd-quiz-answer {
+  text-align: center;
+}
+
+.fd-quiz-answer__char {
+  font-size: 72px;
+  margin: 8px 0;
+}
+
+.fd-record {
+  font-size: 20px;
+  line-height: 1.7;
+}
+
+@media (max-width: 420px) {
+  .fd-tian {
+    width: min(280px, 86vw);
+    height: min(280px, 86vw);
+  }
+}

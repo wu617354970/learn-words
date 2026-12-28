@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>一年级识字</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <div class="fd-app">
+      <header class="fd-app__header">
+        <h1 class="fd-app__title">一年级识字</h1>
+        <p class="fd-app__subtitle">统编版语文 · 上册</p>
+        <p class="fd-app__student" id="fdStudentLabel">还没有选择名字</p>
+      </header>
+
+      <p class="fd-app__notice" id="fdNotice" hidden></p>
+
+      <section class="fd-panel" id="fdPanelName">
+        <h2 class="fd-panel__title">你叫什么名字？</h2>
+        <p class="fd-panel__hint">输入名字后，进度会记在这个名字下面。</p>
+        <input class="fd-field" id="fdNameInput" maxlength="12" placeholder="例如：小明" />
+        <button class="fd-btn fd-btn--primary" id="fdNameSubmit" type="button">开始学习</button>
+      </section>
+
+      <section class="fd-panel" id="fdPanelHome" hidden>
+        <h2 class="fd-panel__title">今天学什么？</h2>
+        <div class="fd-home">
+          <button class="fd-home__item" data-go="recognize" type="button">认字</button>
+          <button class="fd-home__item" data-go="dictation" type="button">默写</button>
+          <button class="fd-home__item" data-go="quiz" type="button">测试</button>
+          <button class="fd-home__item" data-go="wrongbook" type="button">错题库</button>
+          <button class="fd-home__item" data-go="review" type="button">复习</button>
+          <button class="fd-home__item" data-go="record" type="button">学习记录</button>
+        </div>
+      </section>
+
+      <section class="fd-panel" id="fdPanelRecognize" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdRecognizeBack" type="button">返回</button>
+          <span id="fdRecognizeLesson"></span>
+        </div>
+        <p class="fd-pinyin" id="fdRecognizePinyin"></p>
+        <div class="fd-tian" id="fdRecognizeTian"></div>
+        <div class="fd-actions">
+          <button class="fd-btn" id="fdRecognizeSpeak" type="button">朗读</button>
+          <button class="fd-btn" id="fdRecognizeStroke" type="button">笔顺</button>
+        </div>
+        <div class="fd-actions">
+          <button class="fd-btn" id="fdRecognizePrev" type="button">上一个</button>
+          <button class="fd-btn fd-btn--primary" id="fdRecognizeNext" type="button">下一个</button>
+        </div>
+      </section>
+
+      <section class="fd-panel" id="fdPanelDictation" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdDictationBack" type="button">返回</button>
+          <span id="fdDictationIndex"></span>
+        </div>
+        <p class="fd-panel__hint">先选出拼音，再在田字格里写出这个字。</p>
+        <div class="fd-options" id="fdDictationOptions"></div>
+        <div class="fd-tian fd-tian--write">
+          <canvas class="fd-tian__canvas" id="fdDictationCanvas" width="280" height="280"></canvas>
+        </div>
+        <div class="fd-actions">
+          <button class="fd-btn" id="fdDictationClear" type="button">重写</button>
+          <button class="fd-btn fd-btn--primary" id="fdDictationSubmit" type="button">提交</button>
+        </div>
+        <p class="fd-result" id="fdDictationResult"></p>
+        <div class="fd-actions" id="fdDictationJudge" hidden>
+          <button class="fd-btn" id="fdDictationWrong" type="button">写错了</button>
+          <button class="fd-btn fd-btn--primary" id="fdDictationRight" type="button">写对了</button>
+        </div>
+        <button class="fd-btn" id="fdDictationNext" type="button" hidden>下一题</button>
+      </section>
+
+      <section class="fd-panel" id="fdPanelQuiz" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdQuizBack" type="button">返回</button>
+          <span id="fdQuizIndex"></span>
+        </div>
+        <p class="fd-panel__hint">测试共 100 字。拼音自己选，汉字写完后请家长判断。</p>
+        <p class="fd-pinyin" id="fdQuizPinyin"></p>
+        <div class="fd-options" id="fdQuizOptions"></div>
+        <div class="fd-tian fd-tian--write">
+          <canvas class="fd-tian__canvas" id="fdQuizCanvas" width="280" height="280"></canvas>
+        </div>
+        <div class="fd-actions">
+          <button class="fd-btn" id="fdQuizClear" type="button">重写</button>
+          <button class="fd-btn fd-btn--primary" id="fdQuizSubmit" type="button">写完了</button>
+        </div>
+        <div class="fd-quiz-answer" id="fdQuizAnswer" hidden>
+          <p class="fd-quiz-answer__char" id="fdQuizAnswerChar"></p>
+          <p class="fd-pinyin" id="fdQuizAnswerPinyin"></p>
+          <div class="fd-actions">
+            <button class="fd-btn" id="fdQuizWrong" type="button">写错了</button>
+            <button class="fd-btn fd-btn--primary" id="fdQuizRight" type="button">写对了</button>
+          </div>
+        </div>
+        <p class="fd-result" id="fdQuizResult"></p>
+      </section>
+
+      <section class="fd-panel" id="fdPanelWrongbook" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdWrongBack" type="button">返回</button>
+          <button class="fd-btn" id="fdWrongSort" type="button">按次数排序</button>
+        </div>
+        <ul class="fd-wrong" id="fdWrongList"></ul>
+      </section>
+
+      <section class="fd-panel" id="fdPanelReview" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdReviewBack" type="button">返回</button>
+          <span id="fdReviewIndex"></span>
+        </div>
+        <p class="fd-pinyin" id="fdReviewPinyin"></p>
+        <div class="fd-tian" id="fdReviewTian"></div>
+        <div class="fd-actions">
+          <button class="fd-btn" id="fdReviewSpeak" type="button">朗读</button>
+          <button class="fd-btn" id="fdReviewStroke" type="button">笔顺</button>
+        </div>
+        <div class="fd-tian fd-tian--write" id="fdReviewWriteBox" hidden>
+          <canvas class="fd-tian__canvas" id="fdReviewCanvas" width="280" height="280"></canvas>
+        </div>
+        <div class="fd-actions">
+          <button class="fd-btn" id="fdReviewClear" type="button" hidden>重写</button>
+          <button class="fd-btn fd-btn--primary" id="fdReviewNext" type="button">下一个</button>
+        </div>
+      </section>
+
+      <section class="fd-panel" id="fdPanelRecord" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdRecordBack" type="button">返回</button>
+        </div>
+        <div class="fd-record" id="fdRecordBody"></div>
+      </section>
+    </div>
+
+    <script src="./node_modules/hanzi-writer/dist/hanzi-writer.min.js"></script>
+    <script src="./js/data-chars.js"></script>
+    <script src="./js/quiz-utils.js"></script>
+    <script src="./js/store.js"></script>
+    <script src="./js/speech.js"></script>
+    <script src="./js/stroke.js"></script>
+    <script src="./js/recognize.js"></script>
+    <script src="./js/dictation.js"></script>
+    <script src="./js/quiz.js"></script>
+    <script src="./js/wrongbook.js"></script>
+    <script src="./js/review.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
