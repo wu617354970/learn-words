@@ -32,12 +32,41 @@
           <button class="fd-home__item" data-go="wrongbook" type="button">错题库</button>
           <button class="fd-home__item" data-go="review" type="button">复习</button>
           <button class="fd-home__item" data-go="record" type="button">学习记录</button>
+          <button class="fd-home__item" data-go="challenge" type="button">闯关</button>
+          <button class="fd-home__item" data-go="settings" type="button">识别设置</button>
         </div>
+      </section>
+
+      <section class="fd-panel" id="fdPanelSettings" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdSettingsBack" type="button">返回</button>
+        </div>
+        <h2 class="fd-panel__title">手写识别设置</h2>
+        <p class="fd-panel__hint">把腾讯云密钥填在这里。保存后只存在服务器上，页面不会再显示完整密钥。</p>
+        <p class="fd-settings__status" id="fdSettingsStatus">正在读取当前设置</p>
+        <label class="fd-settings__label" for="fdSettingsSecretId">SecretId</label>
+        <input class="fd-field" id="fdSettingsSecretId" autocomplete="off" />
+        <label class="fd-settings__label" for="fdSettingsSecretKey">SecretKey</label>
+        <input class="fd-field" id="fdSettingsSecretKey" type="password" autocomplete="off" />
+        <label class="fd-settings__label" for="fdSettingsRegion">地域</label>
+        <input class="fd-field" id="fdSettingsRegion" value="ap-guangzhou" />
+        <p class="fd-result" id="fdSettingsResult"></p>
+        <button class="fd-btn fd-btn--primary" id="fdSettingsSave" type="button">保存设置</button>
+      </section>
+
+      <section class="fd-panel" id="fdPanelCharList" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdCharListBack" type="button">返回</button>
+          <span id="fdCharListCount">识字表 280 字</span>
+        </div>
+        <h2 class="fd-panel__title">选一个字来学</h2>
+        <p class="fd-panel__hint">按课文排列。点进去就能学这个字，学过的字会标出来。</p>
+        <div class="fd-char-list" id="fdCharListBody"></div>
       </section>
 
       <section class="fd-panel" id="fdPanelRecognize" hidden>
         <div class="fd-toolbar">
-          <button class="fd-btn" id="fdRecognizeBack" type="button">返回</button>
+          <button class="fd-btn" id="fdRecognizeBack" type="button">字表</button>
           <span id="fdRecognizeLesson"></span>
         </div>
         <p class="fd-pinyin" id="fdRecognizePinyin"></p>
@@ -52,9 +81,32 @@
         </div>
       </section>
 
+      <section class="fd-panel" id="fdPanelPracticeGroups" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdPracticeGroupsBack" type="button">返回</button>
+        </div>
+        <h2 class="fd-panel__title" id="fdPracticeGroupsTitle">选择分组</h2>
+        <p class="fd-panel__hint" id="fdPracticeGroupsHint">每组 25 个字，可以自己选一组。</p>
+        <div class="fd-groups" id="fdPracticeGroups"></div>
+      </section>
+
+      <section class="fd-panel" id="fdPanelPracticeResult" hidden>
+        <h2 class="fd-panel__title" id="fdPracticeResultCheer">你很棒</h2>
+        <p class="fd-practice-result__stars" id="fdPracticeResultStars"></p>
+        <p class="fd-result" id="fdPracticeResultBody"></p>
+        <p class="fd-panel__hint" id="fdPracticeResultTip"></p>
+        <div class="fd-actions">
+          <button class="fd-btn" id="fdPracticeResultGroups" type="button">回选组</button>
+          <button class="fd-btn fd-btn--primary" id="fdPracticeResultRetry" type="button">再做一次</button>
+        </div>
+      </section>
+
       <section class="fd-panel" id="fdPanelDictation" hidden>
         <div class="fd-toolbar">
-          <button class="fd-btn" id="fdDictationBack" type="button">返回</button>
+          <div class="fd-toolbar__group">
+            <button class="fd-btn" id="fdDictationBack" type="button">返回</button>
+            <button class="fd-btn" id="fdDictationSpeak" type="button">再听一遍</button>
+          </div>
           <span id="fdDictationIndex"></span>
         </div>
         <p class="fd-panel__hint">先选出拼音，再在田字格里写出这个字。</p>
@@ -67,6 +119,7 @@
           <button class="fd-btn fd-btn--primary" id="fdDictationSubmit" type="button">提交</button>
         </div>
         <p class="fd-result" id="fdDictationResult"></p>
+        <button class="fd-btn" id="fdDictationSettings" type="button" hidden>去配置识别</button>
         <div class="fd-actions" id="fdDictationJudge" hidden>
           <button class="fd-btn" id="fdDictationWrong" type="button">写错了</button>
           <button class="fd-btn fd-btn--primary" id="fdDictationRight" type="button">写对了</button>
@@ -79,7 +132,7 @@
           <button class="fd-btn" id="fdQuizBack" type="button">返回</button>
           <span id="fdQuizIndex"></span>
         </div>
-        <p class="fd-panel__hint">测试共 100 字。拼音自己选，汉字写完后请家长判断。</p>
+        <p class="fd-panel__hint">这一组最多 25 字。拼音自己选，汉字写完后请家长判断。</p>
         <p class="fd-pinyin" id="fdQuizPinyin"></p>
         <div class="fd-options" id="fdQuizOptions"></div>
         <div class="fd-tian fd-tian--write">
@@ -105,6 +158,7 @@
           <button class="fd-btn" id="fdWrongBack" type="button">返回</button>
           <button class="fd-btn" id="fdWrongSort" type="button">按次数排序</button>
         </div>
+        <p class="fd-panel__hint">错满 2 次的字会出现在这里。连续做对 3 次后会移出。</p>
         <ul class="fd-wrong" id="fdWrongList"></ul>
       </section>
 
@@ -124,9 +178,96 @@
         </div>
         <div class="fd-actions">
           <button class="fd-btn" id="fdReviewClear" type="button" hidden>重写</button>
-          <button class="fd-btn fd-btn--primary" id="fdReviewNext" type="button">下一个</button>
+          <button class="fd-btn" id="fdReviewUnknown" type="button">还不会</button>
+          <button class="fd-btn fd-btn--primary" id="fdReviewKnown" type="button">会了</button>
         </div>
       </section>
+
+      <section class="fd-panel" id="fdPanelChallenge" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdChallengeBack" type="button">返回</button>
+        </div>
+        <h2 class="fd-panel__title">闯关</h2>
+        <p class="fd-panel__hint">两种模式分开闯。每关 20 个字，前面一关通过后才能进下一关。</p>
+        <div class="fd-home">
+          <button class="fd-home__item" id="fdChallengeListen" type="button">听音选字</button>
+          <button class="fd-home__item" id="fdChallengeWriteMode" type="button">写字闯关</button>
+        </div>
+      </section>
+
+      <section class="fd-panel" id="fdPanelChallengeFloors" hidden>
+        <div class="fd-toolbar">
+          <button class="fd-btn" id="fdChallengeFloorsBack" type="button">返回</button>
+          <span id="fdChallengeFloorsTitle"></span>
+        </div>
+        <div class="fd-challenge__difficulty" id="fdChallengeDifficulty" hidden>
+          <p class="fd-panel__hint" id="fdChallengeDifficultyText">选择难度</p>
+          <div class="fd-actions">
+            <button class="fd-btn" data-difficulty="easy" type="button">简单</button>
+            <button class="fd-btn" data-difficulty="basic" type="button">基础</button>
+            <button class="fd-btn fd-btn--primary" data-difficulty="hard" type="button">困难</button>
+          </div>
+        </div>
+        <div class="fd-floors" id="fdChallengeFloors"></div>
+      </section>
+
+      <section class="fd-panel" id="fdPanelChallengePlay" hidden>
+        <div class="fd-toolbar">
+          <div class="fd-toolbar__group">
+            <button class="fd-btn" id="fdChallengeQuit" type="button">返回</button>
+            <button class="fd-btn" id="fdChallengeSpeak" type="button">再听一遍</button>
+          </div>
+          <span class="fd-challenge__timer" id="fdChallengeTimer">00:00</span>
+        </div>
+        <p class="fd-panel__hint" id="fdChallengeProgress"></p>
+        <p class="fd-panel__hint" id="fdChallengeHint"></p>
+        <div class="fd-options" id="fdChallengeOptions"></div>
+        <div id="fdChallengeWrite" hidden>
+          <div class="fd-tian fd-tian--write">
+            <canvas class="fd-tian__canvas" id="fdChallengeCanvas" width="280" height="280"></canvas>
+          </div>
+          <div class="fd-manual">
+            <button class="fd-btn fd-manual__btn" id="fdChallengeManualRight" type="button">
+              人工对
+            </button>
+            <button class="fd-btn fd-manual__btn" id="fdChallengeManualWrong" type="button">
+              人工错
+            </button>
+          </div>
+          <div class="fd-actions">
+            <button class="fd-btn" id="fdChallengeClear" type="button">重写</button>
+            <button class="fd-btn fd-btn--primary" id="fdChallengeSubmit" type="button">提交</button>
+          </div>
+        </div>
+        <p class="fd-result" id="fdChallengeFeedback"></p>
+      </section>
+
+      <section class="fd-panel" id="fdPanelChallengeResult" hidden>
+        <h2 class="fd-panel__title" id="fdChallengeResultTitle">结果</h2>
+        <p class="fd-result" id="fdChallengeResultCheer"></p>
+        <p class="fd-result" id="fdChallengeResultBody"></p>
+        <p class="fd-result" id="fdChallengeResultTime"></p>
+        <div class="fd-actions">
+          <button class="fd-btn" id="fdChallengeResultFloors" type="button">回楼层</button>
+          <button class="fd-btn" id="fdChallengeResultRetry" type="button">再闯一次</button>
+          <button class="fd-btn fd-btn--primary" id="fdChallengeResultNext" type="button" hidden>
+            去下一关
+          </button>
+        </div>
+      </section>
+
+      <div class="fd-cheer" id="fdChallengeCheer" hidden>
+        <div
+          class="fd-cheer__card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="fdChallengeCheerTitle"
+        >
+          <h2 class="fd-cheer__title" id="fdChallengeCheerTitle"></h2>
+          <p class="fd-cheer__time" id="fdChallengeCheerTime"></p>
+          <button class="fd-btn fd-btn--primary" id="fdChallengeCheerClose" type="button">好的</button>
+        </div>
+      </div>
 
       <section class="fd-panel" id="fdPanelRecord" hidden>
         <div class="fd-toolbar">
@@ -138,15 +279,22 @@
 
     <script src="./node_modules/hanzi-writer/dist/hanzi-writer.min.js"></script>
     <script src="./js/data-chars.js"></script>
+    <script src="./js/challenge-utils.js"></script>
+    <script src="./js/practice-utils.js"></script>
+    <script src="./js/wrong-utils.js"></script>
     <script src="./js/quiz-utils.js"></script>
     <script src="./js/store.js"></script>
     <script src="./js/speech.js"></script>
     <script src="./js/stroke.js"></script>
+    <script src="./js/char-list.js"></script>
     <script src="./js/recognize.js"></script>
     <script src="./js/dictation.js"></script>
     <script src="./js/quiz.js"></script>
     <script src="./js/wrongbook.js"></script>
     <script src="./js/review.js"></script>
+    <script src="./js/settings.js"></script>
+    <script src="./js/challenge.js"></script>
+    <script src="./js/practice.js"></script>
     <script src="./js/app.js"></script>
   </body>
 </html>

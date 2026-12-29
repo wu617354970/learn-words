@@ -5,39 +5,19 @@
  * @createTime 2026-12-28
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
- * @description 按错题和未认熟字进行复习
- * @updateTime 2026-12-28
+ * @description 按组复习，并用会了、还不会判断对错
+ * @updateTime 2026-12-29
  */
 
 (function (root) {
   let list = [];
   let index = 0;
+  let score = 0;
   let pad = null;
 
   /**
-   * 生成复习列表
+   * 渲染当前复习字
    */
-  function buildList() {
-    const wrongChars = (root.FD_STORE.state.wrong || [])
-      .filter(function (item) {
-        return !item.mastered;
-      })
-      .map(function (item) {
-        return root.FD_CHAR_DATA.getCharItem(item.char_text);
-      })
-      .filter(Boolean);
-    if (wrongChars.length) {
-      return wrongChars;
-    }
-    const learned = {};
-    (root.FD_STORE.state.progress || []).forEach(function (item) {
-      learned[item.char_text] = item.read_count;
-    });
-    return root.FD_CHAR_DATA.getLiteracyList().filter(function (item) {
-      return !learned[item.char] || learned[item.char] < 2;
-    });
-  }
-
   function render() {
     if (!list.length) {
       document.getElementById('fdReviewIndex').textContent = '没有需要复习的字';
@@ -55,9 +35,39 @@
     }
   }
 
-  function start() {
-    list = buildList();
+  /**
+   * 开始一组复习
+   */
+  function start(chars) {
+    list = (chars || []).slice();
     index = 0;
+    score = 0;
+    render();
+  }
+
+  /**
+   * 记下会了或还不会，一组做完后进入评价页
+   */
+  async function judge(known) {
+    if (!list.length) {
+      return;
+    }
+    const item = list[index];
+    if (known) {
+      score += 1;
+    }
+    await root.FD_STORE.savePractice({
+      char: item.char,
+      pinyin: item.pinyin,
+      action: 'review',
+      pinyinCorrect: known,
+      charCorrect: known
+    });
+    index += 1;
+    if (index >= list.length) {
+      await root.FD_PRACTICE.complete(score, list.length);
+      return;
+    }
     render();
   }
 
@@ -74,24 +84,11 @@
     document.getElementById('fdReviewClear').addEventListener('click', function () {
       pad.clear();
     });
-    document.getElementById('fdReviewNext').addEventListener('click', async function () {
-      if (!list.length) {
-        return;
-      }
-      const item = list[index];
-      await root.FD_STORE.savePractice({
-        char: item.char,
-        pinyin: item.pinyin,
-        action: 'review',
-        pinyinCorrect: true,
-        charCorrect: true
-      });
-      index += 1;
-      if (index >= list.length) {
-        index = 0;
-        list = buildList();
-      }
-      render();
+    document.getElementById('fdReviewKnown').addEventListener('click', function () {
+      judge(true);
+    });
+    document.getElementById('fdReviewUnknown').addEventListener('click', function () {
+      judge(false);
     });
   }
 

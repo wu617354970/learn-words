@@ -6,7 +6,7 @@
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
  * @description 当前学生、进度和接口请求
- * @updateTime 2026-12-28
+ * @updateTime 2026-12-29
  */
 
 (function (root) {
@@ -123,6 +123,24 @@
   }
 
   /**
+   * 读取识别设置，不返回完整密钥
+   */
+  async function loadOcrConfig() {
+    return request('/api/ocr-config');
+  }
+
+  /**
+   * 保存识别设置到服务器
+   */
+  async function saveOcrConfig(payload) {
+    return request('/api/ocr-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  }
+
+  /**
    * 提交手写图片识别
    */
   async function recognizeImage(targetChar, image) {
@@ -145,12 +163,104 @@
     }
   }
 
+  /**
+   * 读取闯关楼层汇总
+   */
+  async function loadChallenge() {
+    if (!state.name) {
+      return root.FD_CHALLENGE_UTILS.summarize([]);
+    }
+    try {
+      const result = await request('/api/challenge?name=' + encodeURIComponent(state.name));
+      if (result.ok) {
+        return result.data;
+      }
+    } catch (error) {
+      window.console.log(error);
+    }
+    return root.FD_CHALLENGE_UTILS.summarize([]);
+  }
+
+  /**
+   * 保存一次闯关结算
+   */
+  async function saveChallenge(payload) {
+    if (!state.name) {
+      return null;
+    }
+    try {
+      const result = await request('/api/challenge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ name: state.name }, payload))
+      });
+      if (!result.ok) {
+        showNotice(result.message || '闯关成绩暂时没保存');
+        return null;
+      }
+      return result;
+    } catch (error) {
+      showNotice('闯关成绩暂时没保存');
+      window.console.log(error);
+      return null;
+    }
+  }
+
+  /**
+   * 读取练习分组汇总
+   */
+  async function loadPracticeGroups() {
+    if (!state.name) {
+      return root.FD_PRACTICE_UTILS.summarize([]);
+    }
+    try {
+      const result = await request('/api/practice-group?name=' + encodeURIComponent(state.name));
+      if (result.ok) {
+        return result.data;
+      }
+    } catch (error) {
+      window.console.log(error);
+    }
+    return root.FD_PRACTICE_UTILS.summarize([]);
+  }
+
+  /**
+   * 保存一次练习分组完成记录
+   */
+  async function savePracticeGroup(payload) {
+    if (!state.name) {
+      return null;
+    }
+    try {
+      const result = await request('/api/practice-group', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ name: state.name }, payload))
+      });
+      if (!result.ok) {
+        showNotice(result.message || '练习成绩暂时没保存');
+        return null;
+      }
+      return result;
+    } catch (error) {
+      showNotice('练习成绩暂时没保存');
+      window.console.log(error);
+      return null;
+    }
+  }
+
   root.FD_STORE = {
     state: state,
     showNotice: showNotice,
     loadHealth: loadHealth,
     enterStudent: enterStudent,
     savePractice: savePractice,
-    recognizeImage: recognizeImage
+    loadOcrConfig: loadOcrConfig,
+    saveOcrConfig: saveOcrConfig,
+    recognizeImage: recognizeImage,
+    loadChallenge: loadChallenge,
+    saveChallenge: saveChallenge,
+    loadPracticeGroups: loadPracticeGroups,
+    savePracticeGroup: savePracticeGroup
   };
 })(window);

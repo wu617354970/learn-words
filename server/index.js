@@ -6,7 +6,7 @@
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
  * @description 静态页面服务和识字程序接口
- * @updateTime 2026-12-28
+ * @updateTime 2026-12-29
  */
 
 const fs = require('fs');
@@ -15,6 +15,8 @@ const http = require('http');
 const db = require('./db');
 const ocr = require('./ocr');
 const grade = require('./grade');
+const challengeUtils = require('../js/challenge-utils');
+const practiceUtils = require('../js/practice-utils');
 
 const rootDir = path.join(__dirname, '..');
 const configPath = path.join(__dirname, 'config.js');
@@ -118,6 +120,53 @@ function sendStatic(req, res) {
 }
 
 /**
+ * 转义配置字符串
+ */
+function escapeConfigText(value) {
+  return String(value || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'");
+}
+
+/**
+ * 把当前配置写回服务器文件
+ */
+function saveConfigFile() {
+  const text = [
+    'module.exports = {',
+    '  port: ' + Number(config.port || 3780) + ',',
+    '  mysql: {',
+    "    host: '" + escapeConfigText(config.mysql.host) + "',",
+    '    port: ' + Number(config.mysql.port || 3306) + ',',
+    "    user: '" + escapeConfigText(config.mysql.user) + "',",
+    "    password: '" + escapeConfigText(config.mysql.password) + "',",
+    "    database: '" + escapeConfigText(config.mysql.database) + "'",
+    '  },',
+    '  tencent: {',
+    "    secretId: '" + escapeConfigText(config.tencent.secretId) + "',",
+    "    secretKey: '" + escapeConfigText(config.tencent.secretKey) + "',",
+    "    region: '" + escapeConfigText(config.tencent.region || 'ap-guangzhou') + "'",
+    '  }',
+    '};',
+    ''
+  ].join('\n');
+  fs.writeFileSync(configPath, text, { encoding: 'utf8', mode: 0o600 });
+}
+
+/**
+ * 只返回是否已配置，不回传完整密钥
+ */
+function getOcrConfigView() {
+  const secretId = String((config.tencent && config.tencent.secretId) || '');
+  return {
+    ok: true,
+    configured: ocr.hasTencentConfig(config.tencent),
+    secretIdHint: secretId ? secretId.slice(0, 4) + '****' : '',
+    region: (config.tencent && config.tencent.region) || 'ap-guangzhou'
+  };
+}
+
+/**
  * 处理接口
  */
 async function handleApi(req, res) {
@@ -170,6 +219,140 @@ async function handleApi(req, res) {
       sendJson(res, 200, { ok: true, data: records });
     } catch (error) {
       sendJson(res, 500, { ok: false, message: error.message || '保存进度失败' });
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/ocr-config') {
+    sendJson(res, 200, getOcrConfigView());
+    return;
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/ocr-config') {
+    try {
+      const body = await readBody(req);
+      const secretId = String(body.secretId || '').trim();
+      const secretKey = String(body.secretKey || '').trim();
+      const region = String(body.region || 'ap-guangzhou').trim() || 'ap-guangzhou';
+      if (!secretId) {
+        sendJson(res, 400, { ok: false, message: '请填写 SecretId' });
+        return;
+      }
+      if (!secretKey && !config.tencent.secretKey) {
+        sendJson(res, 400, { ok: false, message: '请填写 SecretKey' });
+        return;
+      }
+      config.tencent.secretId = secretId;
+      if (secretKey) {
+        config.tencent.secretKey = secretKey;
+      }
+      config.tencent.region = region;
+      saveConfigFile();
+      sendJson(res, 200, getOcrConfigView());
+    } catch (error) {
+      sendJson(res, 500, { ok: false, message: '识别设置保存失败' });
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/challenge') {
+    try {
+      const records = await db.listChallengeRecords(url.searchParams.get('name'));
+      sendJson(res, 200, { ok: true, data: challengeUtils.summarize(records) });
+    } catch (error) {
+      sendJson(res, 500, { ok: false, message: error.message || '读取闯关记录失败' });
+    }
+    return;
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/challenge') {
+    try {
+      const body = await readBody(req);
+      const mode = body.mode;
+      const levelNo = Number(body.levelNo);
+      const difficulty = body.difficulty;
+      const correctCount = Number(body.correctCount);
+      const elapsedSeconds = Number(body.elapsedSeconds);
+      if (!challengeUtils.getTimeLimit(mode, difficulty)) {
+        sendJson(res, 400, { ok: false, message: '闯关参数不正确' });
+        return;
+      }
+      if (levelNo < 1 || levelNo > 14 || correctCount < 0 || correctCount > 20) {
+        sendJson(res, 400, { ok: false, message: '闯关参数不正确' });
+        return;
+      }
+      const existing = await db.listChallengeRecords(body.name);
+      const summary = challengeUtils.summarize(existing);
+      if (!challengeUtils.isUnlocked(summary[mode].passedMax, levelNo)) {
+        sendJson(res, 400, { ok: false, message: '这一关还没解锁' });
+        return;
+      }
+      const settled = challengeUtils.settle({
+        correctCount: correctCount,
+        total: 20,
+        timedOut: Boolean(body.timedOut),
+        abandoned: Boolean(body.abandoned)
+      });
+      const records = await db.saveChallenge({
+        name: body.name,
+        mode: mode,
+        levelNo: levelNo,
+        difficulty: difficulty,
+        elapsedSeconds: Math.max(0, elapsedSeconds || 0),
+        correctCount: settled.correctCount,
+        accuracy: settled.accuracy,
+        passed: settled.passed,
+        timedOut: settled.timedOut
+      });
+      sendJson(res, 200, {
+        ok: true,
+        data: challengeUtils.summarize(records),
+        result: settled
+      });
+    } catch (error) {
+      sendJson(res, 500, { ok: false, message: error.message || '保存闯关记录失败' });
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/practice-group') {
+    try {
+      const records = await db.listPracticeRecords(url.searchParams.get('name'));
+      sendJson(res, 200, { ok: true, data: practiceUtils.summarize(records) });
+    } catch (error) {
+      sendJson(res, 500, { ok: false, message: error.message || '读取练习记录失败' });
+    }
+    return;
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/practice-group') {
+    try {
+      const body = await readBody(req);
+      const moduleName = body.module;
+      const groupNo = Number(body.groupNo);
+      const correctCount = Number(body.correctCount);
+      const total = Number(body.total);
+      if (!practiceUtils.isModule(moduleName) || groupNo < 1 || total < 1 || total > 25) {
+        sendJson(res, 400, { ok: false, message: '练习参数不正确' });
+        return;
+      }
+      if (correctCount < 0 || correctCount > total) {
+        sendJson(res, 400, { ok: false, message: '练习参数不正确' });
+        return;
+      }
+      const accuracy = correctCount / total;
+      const records = await db.savePracticeGroup({
+        name: body.name,
+        module: moduleName,
+        groupNo: groupNo,
+        correctCount: correctCount,
+        total: total,
+        accuracy: accuracy,
+        stars: practiceUtils.starsOf(accuracy)
+      });
+      sendJson(res, 200, { ok: true, data: practiceUtils.summarize(records) });
+    } catch (error) {
+      sendJson(res, 500, { ok: false, message: error.message || '保存练习记录失败' });
     }
     return;
   }

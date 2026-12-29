@@ -3,3 +3,4 @@ server/config.js
 .env
 .worktrees/
 worktrees/
+.playwright-cli/

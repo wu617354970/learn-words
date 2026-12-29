@@ -40,6 +40,23 @@ async function runSchema(connection) {
 }
 
 /**
+ * 给已有错题表补上连续正确次数
+ */
+async function ensureWrongColumns(connection) {
+  const [rows] = await connection.query(
+    `SELECT COLUMN_NAME
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'fd_wrong' AND COLUMN_NAME = 'right_streak'`,
+    [config.mysql.database]
+  );
+  if (!rows.length) {
+    await connection.query(
+      'ALTER TABLE fd_wrong ADD COLUMN right_streak INT UNSIGNED NOT NULL DEFAULT 0 AFTER wrong_count'
+    );
+  }
+}
+
+/**
  * 写入一条临时学生并读回，确认表可用
  */
 async function selfCheck(connection) {
@@ -67,6 +84,8 @@ async function main() {
 
   try {
     await runSchema(bootstrap);
+    await bootstrap.query('USE `' + mysqlConfig.database + '`');
+    await ensureWrongColumns(bootstrap);
   } finally {
     await bootstrap.end();
   }

@@ -7,7 +7,7 @@
 1. 打开 [腾讯云](https://cloud.tencent.com/) 并登录
 2. 进入文字识别控制台，开通「通用手写体识别」
 3. 在访问管理中创建 API 密钥，得到 SecretId 和 SecretKey
-4. 把密钥填进服务器上的 `server/config.js`
+4. 打开识字页面，进入「识别设置」，填写 SecretId 和 SecretKey
 5. 在费用中心或 OCR 控制台确认**没有开启后付费**
 
 ## 使用约定
@@ -20,4 +20,4 @@
 
 ## 注意
 
-密钥只放在服务器 `server/config.js`，不要写进前端 JS，也不要提交到公开仓库。
+密钥只保存在服务器 `server/config.js`。页面可以填写，但不会把完整密钥再显示出来，也不要提交到公开仓库。

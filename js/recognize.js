@@ -34,10 +34,15 @@
   }
 
   /**
-   * 打开认字页
+   * 打开认字页，可指定从第几个字开始
    */
-  function start() {
-    index = 0;
+  function start(targetIndex) {
+    const nextIndex = Number(targetIndex);
+    if (Number.isInteger(nextIndex) && nextIndex >= 0 && nextIndex < list.length) {
+      index = nextIndex;
+    } else {
+      index = 0;
+    }
     render();
   }
 

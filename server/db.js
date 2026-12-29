@@ -5,11 +5,12 @@
  * @createTime 2026-12-28
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
- * @description MySQL 访问：学生、进度、错题
- * @updateTime 2026-12-28
+ * @description MySQL 访问：学生、进度、错题进出、闯关和练习分组记录
+ * @updateTime 2026-12-29
  */
 
 const mysql = require('mysql2/promise');
+const wrongUtils = require('../js/wrong-utils');
 
 let pool = null;
 
@@ -72,7 +73,7 @@ async function getStudentRecords(name) {
     [student.id]
   );
   const [wrong] = await pool.query(
-    'SELECT char_text, pinyin, wrong_type, wrong_count, mastered, last_wrong_at FROM fd_wrong WHERE student_id = ? ORDER BY last_wrong_at DESC',
+    'SELECT char_text, pinyin, wrong_type, wrong_count, right_streak, mastered, last_wrong_at FROM fd_wrong WHERE student_id = ? ORDER BY last_wrong_at DESC',
     [student.id]
   );
   return {
@@ -112,34 +113,122 @@ async function savePractice(payload) {
     ]
   );
 
-  if (action !== 'read' && !allCorrect) {
-    let wrongType = 'both';
-    if (!pinyinCorrect && charCorrect) {
-      wrongType = 'pinyin';
-    } else if (pinyinCorrect && !charCorrect) {
-      wrongType = 'char';
-    }
-    await pool.query(
-      `INSERT INTO fd_wrong (student_id, char_text, pinyin, wrong_type, wrong_count, mastered, last_wrong_at)
-       VALUES (?, ?, ?, ?, 1, 0, NOW())
-       ON DUPLICATE KEY UPDATE
-         wrong_count = wrong_count + 1,
-         wrong_type = VALUES(wrong_type),
-         mastered = 0,
-         last_wrong_at = NOW(),
-         pinyin = VALUES(pinyin)`,
-      [student.id, charText, pinyin, wrongType]
-    );
-  }
-
-  if (action !== 'read' && allCorrect) {
-    await pool.query(
-      'UPDATE fd_wrong SET mastered = 1 WHERE student_id = ? AND char_text = ? AND wrong_count > 0',
+  if (action !== 'read') {
+    const [wrongRows] = await pool.query(
+      'SELECT wrong_count, right_streak, mastered FROM fd_wrong WHERE student_id = ? AND char_text = ?',
       [student.id, charText]
     );
+    const next = wrongUtils.nextState(wrongRows[0] || null, allCorrect);
+    if (!allCorrect) {
+      let wrongType = 'both';
+      if (!pinyinCorrect && charCorrect) {
+        wrongType = 'pinyin';
+      } else if (pinyinCorrect && !charCorrect) {
+        wrongType = 'char';
+      }
+      await pool.query(
+        `INSERT INTO fd_wrong
+          (student_id, char_text, pinyin, wrong_type, wrong_count, right_streak, mastered, last_wrong_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
+         ON DUPLICATE KEY UPDATE
+           wrong_count = VALUES(wrong_count),
+           right_streak = VALUES(right_streak),
+           wrong_type = VALUES(wrong_type),
+           mastered = VALUES(mastered),
+           last_wrong_at = NOW(),
+           pinyin = VALUES(pinyin)`,
+        [
+          student.id,
+          charText,
+          pinyin,
+          wrongType,
+          next.wrongCount,
+          next.rightStreak,
+          next.mastered ? 1 : 0
+        ]
+      );
+    } else if (wrongRows.length) {
+      await pool.query(
+        `UPDATE fd_wrong
+         SET wrong_count = ?, right_streak = ?, mastered = ?
+         WHERE student_id = ? AND char_text = ?`,
+        [next.wrongCount, next.rightStreak, next.mastered ? 1 : 0, student.id, charText]
+      );
+    }
   }
 
   return getStudentRecords(payload.name);
+}
+
+/**
+ * 读取某个学生的全部闯关记录
+ */
+async function listChallengeRecords(name) {
+  const student = await ensureStudent(name);
+  const [rows] = await pool.query(
+    'SELECT mode, level_no, difficulty, elapsed_seconds, correct_count, accuracy, passed, timed_out, created_at FROM fd_challenge WHERE student_id = ? ORDER BY id ASC',
+    [student.id]
+  );
+  return rows;
+}
+
+/**
+ * 写入一条闯关结算
+ */
+async function saveChallenge(record) {
+  const student = await ensureStudent(record.name);
+  await pool.query(
+    `INSERT INTO fd_challenge
+      (student_id, mode, level_no, difficulty, elapsed_seconds, correct_count, accuracy, passed, timed_out)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      student.id,
+      record.mode,
+      record.levelNo,
+      record.difficulty,
+      record.elapsedSeconds,
+      record.correctCount,
+      record.accuracy,
+      record.passed ? 1 : 0,
+      record.timedOut ? 1 : 0
+    ]
+  );
+  return listChallengeRecords(record.name);
+}
+
+/**
+ * 读取某个学生的练习分组记录
+ */
+async function listPracticeRecords(name) {
+  const student = await ensureStudent(name);
+  const [rows] = await pool.query(
+    `SELECT module, group_no, correct_count, total, accuracy, stars, created_at
+     FROM fd_practice_group WHERE student_id = ? ORDER BY id ASC`,
+    [student.id]
+  );
+  return rows;
+}
+
+/**
+ * 保存一次练习分组完成记录
+ */
+async function savePracticeGroup(record) {
+  const student = await ensureStudent(record.name);
+  await pool.query(
+    `INSERT INTO fd_practice_group
+      (student_id, module, group_no, correct_count, total, accuracy, stars)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [
+      student.id,
+      record.module,
+      record.groupNo,
+      record.correctCount,
+      record.total,
+      record.accuracy,
+      record.stars
+    ]
+  );
+  return listPracticeRecords(record.name);
 }
 
 module.exports = {
@@ -147,5 +236,9 @@ module.exports = {
   ping: ping,
   ensureStudent: ensureStudent,
   getStudentRecords: getStudentRecords,
-  savePractice: savePractice
+  savePractice: savePractice,
+  listChallengeRecords: listChallengeRecords,
+  saveChallenge: saveChallenge,
+  listPracticeRecords: listPracticeRecords,
+  savePracticeGroup: savePracticeGroup
 };

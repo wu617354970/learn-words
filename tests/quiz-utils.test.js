@@ -5,8 +5,8 @@
  * @createTime 2026-12-28
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
- * @description 校验抽题和拼音选项
- * @updateTime 2026-12-28
+ * @description 校验抽题、普通拼音选项和写字闯关易混拼音
+ * @updateTime 2026-12-29
  */
 
 const test = require('node:test');
@@ -29,5 +29,25 @@ test('拼音选项包含正确答案且数量固定', () => {
   const options = quizUtils.buildPinyinOptions('tiān', pool, 4);
   assert.equal(options.length, 4);
   assert.equal(options.indexOf('tiān') >= 0, true);
+  assert.equal(new Set(options).size, 4);
+});
+
+test('写字闯关拼音用换调干扰', () => {
+  const pool = ['tiān', 'dì', 'rén', 'nǐ', 'wǒ', 'tā'];
+  const options = quizUtils.buildHardPinyinOptions('tiān', pool, 4);
+  const toneHits = ['tián', 'tiǎn', 'tiàn'].filter(function (item) {
+    return options.indexOf(item) >= 0;
+  });
+  assert.equal(options.length, 4);
+  assert.equal(options.indexOf('tiān') >= 0, true);
+  assert.equal(toneHits.length >= 2, true);
+  assert.equal(new Set(options).size, 4);
+});
+
+test('写字闯关拼音优先放入鼻音干扰', () => {
+  const pool = ['rén', 'rèn', 'shàng', 'tiān'];
+  const options = quizUtils.buildHardPinyinOptions('rén', pool, 4);
+  assert.equal(options.indexOf('rén') >= 0, true);
+  assert.equal(options.indexOf('réng') >= 0, true);
   assert.equal(new Set(options).size, 4);
 });

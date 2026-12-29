@@ -5,8 +5,8 @@
  * @createTime 2026-12-28
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
- * @description 随机抽取 100 字测试
- * @updateTime 2026-12-28
+ * @description 按组进行识字测试，一组最多 25 字
+ * @updateTime 2026-12-29
  */
 
 (function (root) {
@@ -19,6 +19,9 @@
   let score = 0;
   let pad = null;
 
+  /**
+   * 渲染当前题的拼音选项
+   */
   function renderOptions(item) {
     const box = document.getElementById('fdQuizOptions');
     box.innerHTML = '';
@@ -39,9 +42,12 @@
     });
   }
 
+  /**
+   * 渲染当前测试题
+   */
   function render() {
     const item = questions[index];
-    document.getElementById('fdQuizIndex').textContent = index + 1 + '/100';
+    document.getElementById('fdQuizIndex').textContent = index + 1 + '/' + questions.length;
     document.getElementById('fdQuizPinyin').textContent = item.pinyin;
     document.getElementById('fdQuizAnswer').hidden = true;
     document.getElementById('fdQuizResult').textContent = '';
@@ -49,13 +55,22 @@
     pad.clear();
   }
 
-  function start() {
-    questions = root.FD_QUIZ_UTILS.pickRandom(root.FD_CHAR_DATA.getLiteracyList(), 100);
+  /**
+   * 开始一组测试
+   */
+  function start(chars) {
+    questions = (chars || []).slice();
     index = 0;
     score = 0;
+    if (!questions.length) {
+      return;
+    }
     render();
   }
 
+  /**
+   * 记下本题对错，一组做完后进入评价页
+   */
   async function judge(charCorrect) {
     const item = questions[index];
     const pinyinCorrect = selectedPinyin === item.pinyin;
@@ -72,7 +87,7 @@
     index += 1;
     if (index >= questions.length) {
       document.getElementById('fdQuizAnswer').hidden = true;
-      document.getElementById('fdQuizResult').textContent = '测试结束，得分 ' + score + ' / 100';
+      await root.FD_PRACTICE.complete(score, questions.length);
       return;
     }
     render();

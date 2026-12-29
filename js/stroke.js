@@ -6,7 +6,7 @@
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
  * @description 田字格展示和笔顺播放，以及手写画板
- * @updateTime 2026-12-28
+ * @updateTime 2026-12-29
  */
 
 (function (root) {
@@ -32,6 +32,13 @@
       showOutline: true,
       strokeColor: '#2b2416',
       outlineColor: '#d8c49a',
+      /*
+       * 默认绘制速度是 1，笔画间隔 1000 毫秒，起笔淡入 400 毫秒。
+       * 这里把这三项都提到原来的 2 倍速，认字和复习共用同一套播放。
+       */
+      strokeAnimationSpeed: 2,
+      delayBetweenStrokes: 500,
+      strokeFadeDuration: 200,
       charDataLoader: function (char, onComplete) {
         fetch(
           window.location.pathname.replace(/[^/]*$/, '') +

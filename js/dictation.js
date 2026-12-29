@@ -5,20 +5,21 @@
  * @createTime 2026-12-28
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
- * @description 默写模块：拼音点选和汉字手写
- * @updateTime 2026-12-28
+ * @description 默写模块：按组练习、拼音点选、汉字手写，以及重新播放读音
+ * @updateTime 2026-12-29
  */
 
 (function (root) {
-  const writingList = root.FD_CHAR_DATA.getWritingList();
   const pinyinPool = root.FD_CHAR_DATA.getLiteracyList().map(function (item) {
     return item.pinyin;
   });
+  let writingList = [];
   let index = 0;
   let selectedPinyin = '';
   let pad = null;
   let retryUsed = false;
   let pendingCharCorrect = false;
+  let score = 0;
 
   /**
    * 渲染拼音选项
@@ -55,6 +56,7 @@
     document.getElementById('fdDictationResult').className = 'fd-result';
     document.getElementById('fdDictationJudge').hidden = true;
     document.getElementById('fdDictationNext').hidden = true;
+    document.getElementById('fdDictationSettings').hidden = true;
     renderOptions(item);
     pad.clear();
     root.FD_SPEECH.speakChar(item.char);
@@ -67,12 +69,16 @@
     const item = writingList[index];
     const pinyinCorrect = selectedPinyin === item.pinyin;
     const allCorrect = pinyinCorrect && charCorrect;
+    if (allCorrect) {
+      score += 1;
+    }
     const result = document.getElementById('fdDictationResult');
     result.textContent = allCorrect
       ? '做对了'
       : '正确答案：' + item.pinyin + '  ' + item.char;
     result.className = allCorrect ? 'fd-result fd-result--ok' : 'fd-result fd-result--bad';
     document.getElementById('fdDictationJudge').hidden = true;
+    document.getElementById('fdDictationSettings').hidden = true;
     document.getElementById('fdDictationNext').hidden = false;
     await root.FD_STORE.savePractice({
       char: item.char,
@@ -97,6 +103,7 @@
       document.getElementById('fdDictationResult').textContent =
         (ocrResult.message || '请家长看一看写得对不对') + '。正确答案稍后显示。';
       document.getElementById('fdDictationJudge').hidden = false;
+      document.getElementById('fdDictationSettings').hidden = Boolean(root.FD_STORE.state.ocrOk);
       if (!retryUsed) {
         retryUsed = true;
       }
@@ -112,8 +119,13 @@
     await finishQuestion(pendingCharCorrect);
   }
 
-  function start() {
+  function start(chars) {
+    writingList = (chars || []).slice();
     index = 0;
+    score = 0;
+    if (!writingList.length) {
+      return;
+    }
     render();
   }
 
@@ -121,6 +133,13 @@
     pad = root.FD_STROKE.bindCanvas(document.getElementById('fdDictationCanvas'));
     document.getElementById('fdDictationClear').addEventListener('click', function () {
       pad.clear();
+    });
+    /**
+     * 没听清时重新播放当前字读音
+     */
+    document.getElementById('fdDictationSpeak').addEventListener('click', function () {
+      const item = writingList[index];
+      root.FD_SPEECH.speakChar(item.char);
     });
     document.getElementById('fdDictationSubmit').addEventListener('click', function () {
       submit();
@@ -132,8 +151,17 @@
       finishQuestion(false);
     });
     document.getElementById('fdDictationNext').addEventListener('click', function () {
-      index = (index + 1) % writingList.length;
+      index += 1;
+      if (index >= writingList.length) {
+        root.FD_PRACTICE.complete(score, writingList.length);
+        return;
+      }
       render();
+    });
+    document.getElementById('fdDictationSettings').addEventListener('click', function () {
+      if (root.FD_APP && root.FD_APP.openSettings) {
+        root.FD_APP.openSettings();
+      }
     });
   }
 
