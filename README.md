@@ -15,6 +15,8 @@
 
 ## 文档
 
+- 概要设计：`docs/architecture/概要设计.md`
+- 整体架构图：`docs/architecture/整体架构图.html`
 - 设计：`docs/plans/2026-12-28-learn-words-design.md`
 - 实现计划：`docs/plans/2026-12-28-learn-words.md`
 - 闯关设计：`docs/plans/2026-12-29-challenge-game-design.md`

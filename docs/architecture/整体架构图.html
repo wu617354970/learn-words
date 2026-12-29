@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>learn-words 整体架构图</title>
+    <style>
+      :root {
+        --fd-paper: #f3ead7;
+        --fd-ink: #2b2416;
+        --fd-muted: #5c513c;
+        --fd-card: #fffaf0;
+        --fd-line: #c45c26;
+        --fd-ok: #2f6b3a;
+        --fd-wait: #8a6a12;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--fd-paper);
+        color: var(--fd-ink);
+        font-family: "Microsoft YaHei", sans-serif;
+      }
+
+      .fd-arch {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+
+      .fd-arch__header,
+      .fd-arch__section,
+      .fd-arch__footer {
+        background: var(--fd-card);
+        border: 1px solid #e4d3ae;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+      }
+
+      .fd-arch__title {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+
+      .fd-arch__meta,
+      .fd-arch__legend,
+      .fd-arch__footer {
+        color: var(--fd-muted);
+        line-height: 1.7;
+      }
+
+      .fd-arch__section-title {
+        margin: 0 0 12px;
+        font-size: 20px;
+      }
+
+      .fd-arch__legend span {
+        display: inline-block;
+        margin-right: 16px;
+      }
+
+      .fd-arch__dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 6px;
+        border-radius: 50%;
+      }
+
+      .fd-arch__dot--live {
+        background: var(--fd-ok);
+      }
+
+      .fd-arch__dot--ready {
+        background: var(--fd-line);
+      }
+
+      .fd-arch__dot--todo {
+        background: var(--fd-wait);
+      }
+
+      svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fd-arch">
+      <header class="fd-arch__header">
+        <h1 class="fd-arch__title">一年级识字整体架构图</h1>
+        <p class="fd-arch__meta">
+          项目代号：learn-words<br />
+          本机端口：3780<br />
+          线上入口：/learn-words/<br />
+          数据库：learn_words<br />
+          当前阶段：现状图，模块均已落地并接通
+        </p>
+        <p class="fd-arch__legend">
+          <span><i class="fd-arch__dot fd-arch__dot--live"></i>已接通</span>
+          <span><i class="fd-arch__dot fd-arch__dot--ready"></i>已落地</span>
+          <span><i class="fd-arch__dot fd-arch__dot--todo"></i>待建</span>
+        </p>
+      </header>
+
+      <section class="fd-arch__section">
+        <h2 class="fd-arch__section-title">1. 运行时全景</h2>
+        <svg viewBox="0 0 1040 280" role="img" aria-label="运行时全景">
+          <rect x="20" y="90" width="150" height="70" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="95" y="120" text-anchor="middle" font-size="16">浏览器</text>
+          <text x="95" y="142" text-anchor="middle" font-size="13">孩子和家长</text>
+
+          <rect x="230" y="90" width="170" height="70" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="315" y="120" text-anchor="middle" font-size="16">Nginx</text>
+          <text x="315" y="142" text-anchor="middle" font-size="13">/learn-words/</text>
+
+          <rect x="460" y="90" width="180" height="70" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="550" y="120" text-anchor="middle" font-size="16">Node 服务</text>
+          <text x="550" y="142" text-anchor="middle" font-size="13">127.0.0.1:3780</text>
+
+          <rect x="700" y="30" width="150" height="70" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="775" y="60" text-anchor="middle" font-size="16">MySQL</text>
+          <text x="775" y="82" text-anchor="middle" font-size="13">learn_words</text>
+
+          <rect x="700" y="160" width="150" height="70" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="775" y="190" text-anchor="middle" font-size="16">腾讯云识别</text>
+          <text x="775" y="212" text-anchor="middle" font-size="13">手写体识别</text>
+
+          <rect x="880" y="90" width="140" height="70" rx="6" fill="#fff4d8" stroke="#c45c26" />
+          <text x="950" y="120" text-anchor="middle" font-size="16">字表与笔顺</text>
+          <text x="950" y="142" text-anchor="middle" font-size="13">前端静态数据</text>
+
+          <line x1="170" y1="125" x2="230" y2="125" stroke="#2b2416" stroke-width="2" />
+          <line x1="400" y1="125" x2="460" y2="125" stroke="#2b2416" stroke-width="2" />
+          <line x1="640" y1="110" x2="700" y2="70" stroke="#2b2416" stroke-width="2" />
+          <line x1="640" y1="140" x2="700" y2="190" stroke="#2b2416" stroke-width="2" />
+          <line x1="170" y1="150" x2="880" y2="150" stroke="#c45c26" stroke-width="2" />
+        </svg>
+      </section>
+
+      <section class="fd-arch__section">
+        <h2 class="fd-arch__section-title">2. 一次请求怎么走</h2>
+        <svg viewBox="0 0 1040 220" role="img" aria-label="一次默写识别请求">
+          <rect x="20" y="70" width="140" height="64" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="90" y="98" text-anchor="middle" font-size="15">田字格提交</text>
+          <text x="90" y="118" text-anchor="middle" font-size="12">画布图片</text>
+
+          <rect x="200" y="70" width="150" height="64" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="275" y="98" text-anchor="middle" font-size="15">Nginx 转发</text>
+          <text x="275" y="118" text-anchor="middle" font-size="12">/api/ocr</text>
+
+          <rect x="390" y="70" width="150" height="64" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="465" y="98" text-anchor="middle" font-size="15">Node 识别</text>
+          <text x="465" y="118" text-anchor="middle" font-size="12">读取服务器密钥</text>
+
+          <rect x="580" y="70" width="150" height="64" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="655" y="98" text-anchor="middle" font-size="15">腾讯云返回</text>
+          <text x="655" y="118" text-anchor="middle" font-size="12">对或错</text>
+
+          <rect x="770" y="70" width="240" height="64" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="890" y="98" text-anchor="middle" font-size="15">保存练习结果</text>
+          <text x="890" y="118" text-anchor="middle" font-size="12">/api/progress 写入 MySQL</text>
+
+          <line x1="160" y1="102" x2="200" y2="102" stroke="#2b2416" stroke-width="2" />
+          <line x1="350" y1="102" x2="390" y2="102" stroke="#2b2416" stroke-width="2" />
+          <line x1="540" y1="102" x2="580" y2="102" stroke="#2b2416" stroke-width="2" />
+          <line x1="730" y1="102" x2="770" y2="102" stroke="#2b2416" stroke-width="2" />
+        </svg>
+      </section>
+
+      <section class="fd-arch__section">
+        <h2 class="fd-arch__section-title">3. 分层关系</h2>
+        <svg viewBox="0 0 1040 340" role="img" aria-label="分层关系">
+          <rect x="40" y="20" width="960" height="60" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="520" y="45" text-anchor="middle" font-size="16">页面层</text>
+          <text x="520" y="66" text-anchor="middle" font-size="13">index.html、css/app.css、js 模块</text>
+
+          <rect x="40" y="100" width="960" height="60" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="520" y="125" text-anchor="middle" font-size="16">接口层</text>
+          <text x="520" y="146" text-anchor="middle" font-size="13">server/index.js 提供静态页和 /api</text>
+
+          <rect x="40" y="180" width="460" height="60" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="270" y="205" text-anchor="middle" font-size="16">数据访问</text>
+          <text x="270" y="226" text-anchor="middle" font-size="13">server/db.js</text>
+
+          <rect x="540" y="180" width="460" height="60" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="770" y="205" text-anchor="middle" font-size="16">识别与判分</text>
+          <text x="770" y="226" text-anchor="middle" font-size="13">server/ocr.js、server/grade.js</text>
+
+          <rect x="40" y="260" width="960" height="60" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="520" y="285" text-anchor="middle" font-size="16">存储与外部服务</text>
+          <text x="520" y="306" text-anchor="middle" font-size="13">MySQL、腾讯云、浏览器朗读</text>
+        </svg>
+      </section>
+
+      <section class="fd-arch__section">
+        <h2 class="fd-arch__section-title">4. 功能模块与数据流</h2>
+        <svg viewBox="0 0 1040 420" role="img" aria-label="功能模块与数据流">
+          <rect x="20" y="20" width="140" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="90" y="52" text-anchor="middle" font-size="15">选名字</text>
+
+          <rect x="180" y="20" width="140" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="250" y="52" text-anchor="middle" font-size="15">认字</text>
+
+          <rect x="340" y="20" width="140" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="410" y="52" text-anchor="middle" font-size="15">默写</text>
+
+          <rect x="500" y="20" width="140" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="570" y="52" text-anchor="middle" font-size="15">测试</text>
+
+          <rect x="660" y="20" width="140" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="730" y="52" text-anchor="middle" font-size="15">复习</text>
+
+          <rect x="820" y="20" width="180" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="910" y="52" text-anchor="middle" font-size="15">闯关</text>
+
+          <rect x="20" y="110" width="200" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="120" y="142" text-anchor="middle" font-size="15">错题库</text>
+
+          <rect x="240" y="110" width="200" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="340" y="142" text-anchor="middle" font-size="15">分组评价</text>
+
+          <rect x="460" y="110" width="200" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="560" y="142" text-anchor="middle" font-size="15">学习记录</text>
+
+          <rect x="680" y="110" width="200" height="54" rx="6" fill="#e7f3ea" stroke="#2f6b3a" />
+          <text x="780" y="142" text-anchor="middle" font-size="15">识别设置</text>
+
+          <rect x="40" y="220" width="180" height="54" rx="6" fill="#fff4d8" stroke="#c45c26" />
+          <text x="130" y="252" text-anchor="middle" font-size="15">fd_student</text>
+
+          <rect x="240" y="220" width="180" height="54" rx="6" fill="#fff4d8" stroke="#c45c26" />
+          <text x="330" y="252" text-anchor="middle" font-size="15">fd_progress</text>
+
+          <rect x="440" y="220" width="180" height="54" rx="6" fill="#fff4d8" stroke="#c45c26" />
+          <text x="530" y="252" text-anchor="middle" font-size="15">fd_wrong</text>
+
+          <rect x="640" y="220" width="180" height="54" rx="6" fill="#fff4d8" stroke="#c45c26" />
+          <text x="730" y="252" text-anchor="middle" font-size="15">fd_challenge</text>
+
+          <rect x="840" y="220" width="170" height="54" rx="6" fill="#fff4d8" stroke="#c45c26" />
+          <text x="925" y="252" text-anchor="middle" font-size="15">fd_practice_group</text>
+
+          <rect x="240" y="320" width="560" height="54" rx="6" fill="#fff4d8" stroke="#c45c26" />
+          <text x="520" y="352" text-anchor="middle" font-size="15">js/data-chars.js 识字表 280 字，写字表 100 字</text>
+
+          <line x1="90" y1="74" x2="130" y2="220" stroke="#2b2416" stroke-width="1.5" />
+          <line x1="250" y1="74" x2="330" y2="220" stroke="#2b2416" stroke-width="1.5" />
+          <line x1="410" y1="74" x2="330" y2="220" stroke="#2b2416" stroke-width="1.5" />
+          <line x1="410" y1="74" x2="530" y2="220" stroke="#2b2416" stroke-width="1.5" />
+          <line x1="570" y1="74" x2="330" y2="220" stroke="#2b2416" stroke-width="1.5" />
+          <line x1="570" y1="74" x2="530" y2="220" stroke="#2b2416" stroke-width="1.5" />
+          <line x1="730" y1="74" x2="530" y2="220" stroke="#2b2416" stroke-width="1.5" />
+          <line x1="910" y1="74" x2="730" y2="220" stroke="#2b2416" stroke-width="1.5" />
+          <line x1="340" y1="164" x2="925" y2="220" stroke="#2b2416" stroke-width="1.5" />
+        </svg>
+      </section>
+
+      <footer class="fd-arch__footer">
+        修订记录<br />
+        2026-12-29：按当前已上线代码整理现状架构图。模块均为已接通。
+      </footer>
+    </div>
+  </body>
+</html>
